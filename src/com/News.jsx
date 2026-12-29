@@ -1,46 +1,45 @@
 import { useEffect, useState } from "react";
 
 function News() {
-  const API_KEY = import.meta.env.VITE_APIKEY;
-  //   console.log(API_KEY);
-
+  // 뉴스 저장
   const [news, setNews] = useState([]);
 
+  // 검색어 저장
   const [search, setSearch] = useState("");
 
+  // 뉴스 가져오기
   const getNews = async (category) => {
-    // console.log(category);
+    const res = await fetch(`/api/news?category=${category}`);
 
-    const res = await fetch(
-      `https://gnews.io/api/v4/top-headlines?category=${category}&lang=ko&apikey=${API_KEY}`,
-    );
     const data = await res.json();
-    // console.log(data);
 
-    setNews(data.articles);
-    // console.log("오류", res.status);
-    // console.log("오류", res.errors);
+    setNews(data.articles || []);
   };
 
-  //  getNews();
-
+  // 처음 화면에 전체 뉴스 보여주기
   useEffect(() => {
     getNews("general");
   }, []);
 
+  // 뉴스 검색하기
   const searchNews = async () => {
-    const res = await fetch(
-      `https://gnews.io/api/v4/search?q=${search}&lang=ko&apikey=${API_KEY}`,
-    );
+    if (!search.trim()) {
+      alert("검색어를 입력하세요.");
+      return;
+    }
+
+    const res = await fetch(`/api/news?q=${encodeURIComponent(search)}`);
+
     const data = await res.json();
-    console.log(data);
-    setNews(data.articles);
+
+    setNews(data.articles || []);
   };
 
   return (
     <>
       <h2>오늘의 뉴스</h2>
 
+      {/* 검색 */}
       <div className="search">
         <input
           type="text"
@@ -53,27 +52,37 @@ function News() {
             }
           }}
         />
-        {/* 검색 버튼 (추가) */}
+
         <button onClick={searchNews}>검색</button>
       </div>
+
+      {/* 카테고리 */}
       <div>
         <button onClick={() => getNews("general")}>전체</button>
+
         <button onClick={() => getNews("business")}>경제</button>
+
         <button onClick={() => getNews("technology")}>기술</button>
+
         <button onClick={() => getNews("entertainment")}>연예</button>
+
         <button onClick={() => getNews("sports")}>스포츠</button>
       </div>
+
+      {/* 뉴스 목록 */}
       <div className="list">
         {news.map((item, index) => {
-          // console.log(item);
           return (
             <div className="card" key={index}>
               <img src={item.image} alt={item.title} />
+
               <p>{item.title}</p>
+
               <p>{item.description}</p>
 
-              <p>{item.source.name}</p>
-              <a href={item.url} target="_blank">
+              <p>{item.source?.name}</p>
+
+              <a href={item.url} target="_blank" rel="noopener noreferrer">
                 자세히보기
               </a>
             </div>
@@ -83,4 +92,5 @@ function News() {
     </>
   );
 }
+
 export default News;
