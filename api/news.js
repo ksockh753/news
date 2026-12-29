@@ -1,6 +1,6 @@
 export default async function handler(req, res) {
   // API KEY 가져오기
-  const API_KEY = process.env.GNEWS_API_KEY;
+  const API_KEY = process.env.VITE_APIKEY;
 
   // 검색어와 카테고리 가져오기
   const { category, q } = req.query;
